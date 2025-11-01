@@ -1,5 +1,7 @@
 class ExerciciosController < ApplicationController
   before_action :set_exercicio, only: %i[ show edit update destroy ]
+  before_action :authenticate_user!, only: [ :index, :show ]
+  before_action :authenticate_admin!, only: [ :new, :create, :edit, :update, :destroy ]
 
   # GET /exercicios or /exercicios.json
   def index
@@ -58,13 +60,21 @@ class ExerciciosController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_exercicio
       @exercicio = Exercicio.find(params.expect(:id))
     end
 
-    # Only allow a list of trusted parameters through.
     def exercicio_params
       params.expect(exercicio: [ :nome, :grupo_muscular, :instrucoes ])
+    end
+
+    def authenticate_admin!
+      unless current_user&.is_admin?
+        if [ "index", "show" ].include?(action_name)
+          redirect_to root_path, alert: "Acesso liberado apenas para visualização."
+        else
+          redirect_to exercicios_path, alert: "Você não tem permissão para modificar o catálogo de exercícios"
+        end
+      end
     end
 end
