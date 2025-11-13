@@ -65,7 +65,7 @@ class DiaTreinosController < ApplicationController
         :exercicio_id,
         :series,
         :repeticoes,
-        :carga,
+        :carga_planejada,
         :observacoes,
         :_destroy
       ]
